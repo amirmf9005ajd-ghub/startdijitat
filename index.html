@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استارت دیجیتال | آموزش فناوری</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --primary: #0077b6;
+    --card: #ffffff;
+    --border: #e2e8f0;
+  }
+  [data-theme="dark"] {
+    --bg: #070b18;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --card: #1e293b;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 2;
+    transition: background .3s, color .3s;
+  }
+  header {
+    background: linear-gradient(135deg, #14213d, #0077b6);
+    text-align: center;
+    padding: 40px 15px;
+    color: #fff;
+  }
+  header h1 { margin: 10px 0 5px; }
+  nav {
+    background: #07111f;
+    padding: 12px;
+    text-align: center;
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  }
+  nav a {
+    color: #e2e8f0; text-decoration: none;
+    padding: 8px 14px; border-radius: 8px;
+    font-weight: 600;
+  }
+  nav a:hover { background: #0077b6; color: #fff; }
+  .nav-btn {
+    padding: 8px 16px; border-radius: 8px;
+    background: linear-gradient(135deg, #0077b6, #00b4d8);
+    color: #fff; border: none; cursor: pointer;
+    font-family: inherit; font-weight: 700; font-size: .9rem;
+  }
+  .nav-btn.outline { background: transparent; border: 1px solid #64748b; }
+  .nav-btn:hover { transform: translateY(-2px); }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+    color: #fff; font-size: 1.1rem; cursor: pointer;
+  }
+  main { width: 90%; max-width: 1000px; margin: 30px auto; }
+  section {
+    background: var(--card); padding: 30px; margin: 20px 0;
+    border-radius: 20px; border: 1px solid var(--border);
+  }
+  section h2 { color: var(--primary); margin-top: 0; }
+  section p { color: var(--text-muted); }
+
+  /* مودال */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.6);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 400px;
+    width: 100%;
+    position: relative;
+    box-shadow: 0 30px 80px rgba(0,0,0,.4);
+  }
+  .modal h2 { margin: 0 0 20px; color: var(--primary); }
+  .close {
+    position: absolute; top: 12px; left: 12px;
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--bg); border: 1px solid var(--border);
+    cursor: pointer; font-size: 1rem; color: var(--text);
+  }
+  .close:hover { background: #ef4444; color: #fff; }
+  label { display: block; margin-bottom: 4px; font-weight: 700; font-size: .9rem; }
+  input {
+    width: 100%; padding: 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg);
+    color: var(--text); font-family: inherit; font-size: 1rem;
+    margin-bottom: 14px;
+  }
+  input:focus { outline: none; border-color: var(--primary); }
+  .submit {
+    width: 100%; padding: 14px; border-radius: 10px;
+    background: linear-gradient(135deg, #0077b6, #00b4d8);
+    color: #fff; border: none; cursor: pointer;
+    font-family: inherit; font-weight: 800; font-size: 1rem;
+  }
+  .submit:hover { transform: translateY(-2px); }
+  .switch-text { text-align: center; margin-top: 15px; font-size: .9rem; color: var(--text-muted); }
+  .switch-text a { color: var(--primary); font-weight: 700; cursor: pointer; }
+  .error { color: #ef4444; font-size: .85rem; margin-top: -10px; margin-bottom: 10px; display: none; }.error.show { display: block; }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px;
+    background: #22c55e; color: #fff;
+    padding: 14px 24px; border-radius: 12px;
+    font-weight: 700; z-index: 2000;
+    transform: translateY(100px); opacity: 0;
+    transition: all .3s;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.error { background: #ef4444; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>به استارت دیجیتال خوش آمدید</h1>
+  <p>آموزش کامپیوتر، برنامه نویسی و دنیای فناوری</p>
+</header>
+
+<nav>
+  <a href="#home">صفحه اصلی</a>
+  <a href="#about">درباره ما</a>
+  <a href="#python">آموزش پایتون</a>
+  <a href="#computer">آموزش کامپیوتر</a>
+  <a href="#contact">ارتباط با ما</a>
+  <span id="navUserArea">
+    <button id="loginBtn" class="nav-btn outline">ورود</button>
+    <button id="signupBtn" class="nav-btn">ثبت‌نام</button>
+  </span>
+  <button id="themeToggle" class="icon-btn">🌙</button>
+</nav>
+
+<main>
+  <section id="about">
+    <h2>درباره استارت دیجیتال</h2>
+    <p>استارت دیجیتال با هدف آموزش فناوری، کامپیوتر و مهارت های دیجیتال فعالیت می کند.</p>
+  </section>
+  <section id="python">
+    <h2>آموزش پایتون</h2>
+    <p>پایتون یکی از زبان های برنامه نویسی محبوب و قدرتمند دنیاست.</p>
+  </section>
+  <section id="computer">
+    <h2>آموزش کامپیوتر</h2>
+    <p>در این بخش با کامپیوتر، اینترنت، نرم افزارها و فناوری آشنا می شویم.</p>
+  </section>
+  <section id="contact">
+    <h2>ارتباط با ما</h2>
+    <p>برای دریافت آموزش های بیشتر به کانال روبیکای ما بپیوندید.</p>
+    <p>آیدی کانال: @start_digital_campute</p>
+  </section>
+</main>
+
+<!-- مودال -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <button class="close" id="closeBtn">✕</button>
+    <h2 id="modalTitle">ثبت‌نام</h2>
+    <form id="authForm">
+      <div id="nameGroup">
+        <label>نام</label>
+        <input type="text" id="nameInput" placeholder="مثلاً علی">
+        <div class="error" id="nameError">نام رو وارد کن</div>
+      </div>
+      <label>ایمیل</label>
+      <input type="email" id="emailInput" placeholder="example@mail.com" dir="ltr">
+      <div class="error" id="emailError">ایمیل معتبر وارد کن</div>
+      <label>رمز عبور</label>
+      <input type="password" id="passwordInput" placeholder="حداقل ۶ کاراکتر" dir="ltr">
+      <div class="error" id="passwordError">رمز باید حداقل ۶ کاراکتر باشه</div>
+      <button type="submit" class="submit" id="submitBtn">ثبت‌نام</button>
+    </form>
+    <div class="switch-text">
+      <span id="switchText">حساب داری؟</span>
+      <a id="switchLink">ورود</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ===== تم =====
+  const themeToggle = document.getElementById('themeToggle');
+  const savedTheme = localStorage.getItem('theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  themeToggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+  themeToggle.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    themeToggle.textContent = next === 'dark' ? '☀️' : '🌙';
+  });
+
+  // ===== عناصر =====
+  const overlay = document.getElementById('overlay');
+  const closeBtn = document.getElementById('closeBtn');
+  const modalTitle = document.getElementById('modalTitle');
+  const authForm = document.getElementById('authForm');
+  const nameGroup = document.getElementById('nameGroup');
+  const nameInput = document.getElementById('nameInput');
+  const emailInput = document.getElementById('emailInput');
+  const passwordInput = document.getElementById('passwordInput');
+  const nameError = document.getElementById('nameError');
+  const emailError = document.getElementById('emailError');
+  const passwordError = document.getElementById('passwordError');
+  const submitBtn = document.getElementById('submitBtn');
+  const switchText = document.getElementById('switchText');
+  const switchLink = document.getElementById('switchLink');
+  const loginBtn = document.getElementById('loginBtn');
+  const signupBtn = document.getElementById('signupBtn');
+  const toast = document.getElementById('toast');
+  const navUserArea = document.getElementById('navUserArea');
+
+  let isSignup = true;
+
+  // ===== توابع =====
+  function getUsers() {
+    try { return JSON.parse(localStorage.getItem('sd_users')) || []; }
+    catch { return []; }
+  }
+  function saveUsers(u) {
+    localStorage.setItem('sd_users', JSON.stringify(u));
+  }
+
+  function openModal(signup) {
+    isSignup = signup;
+    modalTitle.textContent = signup ? 'ثبت‌نام' : 'ورود';
+    submitBtn.textContent = signup ? 'ثبت‌نام' : 'ورود';
+    switchText.textContent = signup ? 'حساب داری؟' : 'حساب نداری؟';
+    switchLink.textContent = signup ? 'ورود' : 'ثبت‌نام';
+    nameGroup.style.display = signup ? 'block' : 'none';
+    authForm.reset();
+    clearErrors();
+    overlay.classList.add('open');
+  }
+
+  function closeModal() {
+    overlay.classList.remove('open');
+  }
+
+  function clearErrors() {
+    [nameError, emailError, passwordError].forEach(e => e.classList.remove('show'));
+  }
+
+  function showToast(msg, isError) {
+    toast.textContent = msg;
+    toast.classList.toggle('error', !!isError);
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  // ===== رویدادها =====
+  signupBtn.addEventListener('click', () => openModal(true));
+  loginBtn.addEventListener('click', () => openModal(false));
+  closeBtn.addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+  switchLink.addEventListener('click', () => openModal(!isSignup));
+
+  // ===== ارسال فرم =====
+  authForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    clearErrors();
+
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim().toLowerCase();
+    const password = passwordInput.value;
+
+    let ok = true;
+
+    if (isSignup && name.length < 2) { nameError.classList.add('show'); ok = false; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { emailError.classList.add('show'); ok = false; }
+    if (password.length < 6) { passwordError.classList.add('show'); ok = false; }
+    if (!ok) return;
+
+    const users = getUsers();
+
+    if (isSignup) {
+      if (users.some(u => u.email === email)) {
+        emailError.textContent = 'این ایمیل قبلاً ثبت شده';
+        emailError.classList.add('show');
+        return;
+      }
+      users.push({ name, email, password });
+      saveUsers(users);
+      localStorage.setItem('sd_current', JSON.stringify({ name, email }));
+      closeModal();
+      showToast(🎉 خوش اومدی ${name}!);
+      updateNav();
+    } else {
+      const user = users.find(u => u.email === email && u.password === password);
+      if (!user) {
+        passwordError.textContent = 'ایمیل یا رمز اشتباهه';
+        passwordError.classList.add('show');
+        return;
+      }
+      localStorage.setItem('sd_current', JSON.stringify({ name: user.name, email: user.email }));
+      closeModal();
+      showToast(👋 خوش برگشتی ${user.name}!);
+      updateNav();
+    }
+  });
+
+  // ===== آپدیت نوار =====
+  function updateNav() {
+    const current = JSON.parse(localStorage.getItem('sd_current') || 'null');
+    if (current) {
+      navUserArea.innerHTML = 
+        <span style="color:#e2e8f0; font-weight:700;">👤 ${current.name}</span>
+        <button id="logoutBtn" class="nav-btn outline">خروج</button>
+      ;
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('sd_current');
+        showToast('خارج شدی');
+        setTimeout(() => location.reload(), 800);
+      });
+    }
+  }
+
+  updateNav();
+</script>
+
+</body>
+</html>
